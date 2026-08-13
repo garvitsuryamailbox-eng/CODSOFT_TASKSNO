@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unbeatable Tic-Tac-Toe AI - Minimax & Alpha-Beta (Task 2)</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --player-x: #22c55e;
+      --player-o: #f43f5e;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 360px 420px;
+      gap: 2rem;
+      background: var(--bg-card);
+      padding: 2rem;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Left Panel */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .description {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .control-group {
+      background: #111827;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-toggle {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 0.5rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-toggle.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .score-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .score-box {
+      background: #111827;
+      padding: 0.75rem 0.5rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .score-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .score-num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    .status-banner {
+      padding: 0.75rem;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #111827;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    /* Board Area */
+    .board-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      aspect-ratio: 1;
+      background: #111827;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .cell {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 3rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .cell:hover:not(.taken) {
+      background: #334155;
+      transform: scale(1.02);
+    }
+
+    .cell.x {
+      color: var(--player-x);
+    }
+
+    .cell.o {
+      color: var(--player-o);
+    }
+
+    .cell.win {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--accent);
+      animation: pulse 1s infinite alternate;
+    }
+
+    .restart-btn {
+      margin-top: 1.25rem;
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .restart-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    @media (max-width: 800px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Left Controls Panel -->
+    <div class="panel">
+      <div class="brand-title">
+        <span>🎮</span> Tic-Tac-Toe AI
+      </div>
+      <div class="description">
+        CodSoft AI Internship — Task 2: Game Theory & Minimax with Alpha-Beta Pruning.
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">AI Difficulty</div>
+        <div class="btn-group">
+          <button class="btn-toggle" onclick="setDifficulty('easy', this)">Easy</button>
+          <button class="btn-toggle" onclick="setDifficulty('medium', this)">Medium</button>
+          <button class="btn-toggle active" onclick="setDifficulty('unbeatable', this)">Unbeatable</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">You Play As</div>
+        <div class="btn-group">
+          <button class="btn-toggle active" onclick="setPlayer('X', this)">Player X (1st)</button>
+          <button class="btn-toggle" onclick="setPlayer('O', this)">Player O (2nd)</button>
+        </div>
+      </div>
+
+      <div class="score-board">
+        <div class="score-box">
+          <div class="score-label">You</div>
+          <div class="score-num" id="score-human" style="color: var(--player-x);">0</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">Draws</div>
+          <div class="score-num" id="score-draw" style="color: var(--text-dim);">0</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">AI</div>
+          <div class="score-num" id="score-ai" style="color: var(--player-o);">0</div>
+        </div>
+      </div>
+
+      <div class="status-banner" id="statusText">Your Turn! Make a move.</div>
+      <button class="restart-btn" onclick="resetGame()">🔄 New Game</button>
+    </div>
+
+    <!-- Board Container -->
+    <div class="board-container">
+      <div class="board" id="board">
+        <div class="cell" data-idx="0" onclick="handleCellClick(0)"></div>
+        <div class="cell" data-idx="1" onclick="handleCellClick(1)"></div>
+        <div class="cell" data-idx="2" onclick="handleCellClick(2)"></div>
+        <div class="cell" data-idx="3" onclick="handleCellClick(3)"></div>
+        <div class="cell" data-idx="4" onclick="handleCellClick(4)"></div>
+        <div class="cell" data-idx="5" onclick="handleCellClick(5)"></div>
+        <div class="cell" data-idx="6" onclick="handleCellClick(6)"></div>
+        <div class="cell" data-idx="7" onclick="handleCellClick(7)"></div>
+        <div class="cell" data-idx="8" onclick="handleCellClick(8)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let boardState = [" ", " ", " ", " ", " ", " ", " ", " ", " "];
+    let human = "X";
+    let ai = "O";
+    let difficulty = "unbeatable";
+    let isGameOver = false;
+    let scores = { human: 0, ai: 0, draw: 0 };
+
+    const WINNING_COMBOS = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function checkWinner(state) {
+      for (const [a, b, c] of WINNING_COMBOS) {
+        if (state[a] !== " " && state[a] === state[b] && state[a] === state[c]) {
+          return { winner: state[a], combo: [a, b, c] };
+        }
+      }
+      if (!state.includes(" ")) return { winner: "draw" };
+      return null;
+    }
+
+    function minimax(state, depth, isMaximizing, alpha, beta) {
+      const res = checkWinner(state);
+      if (res) {
+        if (res.winner === ai) return 10 - depth;
+        if (res.winner === human) return -10 + depth;
+        return 0;
+      }
+
+      const emptyCells = state.map((val, idx) => val === " " ? idx : null).filter(val => val !== null);
+
+      if (isMaximizing) {
+        let maxEval = -Infinity;
+        for (const idx of emptyCells) {
+          state[idx] = ai;
+          const score = minimax(state, depth + 1, false, alpha, beta);
+          state[idx] = " ";
+          maxEval = Math.max(maxEval, score);
+          alpha = Math.max(alpha, score);
+          if (beta <= alpha) break;
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const idx of emptyCells) {
+          state[idx] = human;
+          const score = minimax(state, depth + 1, true, alpha, beta);
+          state[idx] = " ";
+          minEval = Math.min(minEval, score);
+          beta = Math.min(beta, score);
+          if (beta <= alpha) break;
+        }
+        return minEval;
+      }
+    }
+
+    function getBestMove() {
+      const emptyCells = boardState.map((val, idx) => val === " " ? idx : null).filter(val => val !== null);
+      if (emptyCells.length === 0) return null;
+
+      if (difficulty === "easy") {
+        return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      }
+
+      if (difficulty === "medium") {
+        // Immediate AI win
+        for (const idx of emptyCells) {
+          boardState[idx] = ai;
+          if (checkWinner(boardState)?.winner === ai) {
+            boardState[idx] = " ";
+            return idx;
+          }
+          boardState[idx] = " ";
+        }
+        // Immediate block
+        for (const idx of emptyCells) {
+          boardState[idx] = human;
+          if (checkWinner(boardState)?.winner === human) {
+            boardState[idx] = " ";
+            return idx;
+          }
+          boardState[idx] = " ";
+        }
+        if (Math.random() < 0.3) {
+          return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        }
+      }
+
+      // Unbeatable Minimax
+      if (emptyCells.length === 9) return 4;
+
+      let bestScore = -Infinity;
+      let bestMoves = [];
+      for (const idx of emptyCells) {
+        boardState[idx] = ai;
+        const score = minimax(boardState, 1, false, -Infinity, Infinity);
+        boardState[idx] = " ";
+        if (score > bestScore) {
+          bestScore = score;
+          bestMoves = [idx];
+        } else if (score === bestScore) {
+          bestMoves.push(idx);
+        }
+      }
+      const preferences = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+      for (const pref of preferences) {
+        if (bestMoves.includes(pref)) return pref;
+      }
+      return bestMoves[0];
+    }
+
+    function handleCellClick(index) {
+      if (isGameOver || boardState[index] !== " ") return;
+
+      // Human move
+      makeMove(index, human);
+
+      const result = checkWinner(boardState);
+      if (result) {
+        endGame(result);
+        return;
+      }
+
+      // AI move
+      document.getElementById('statusText').innerText = "AI is thinking...";
+      setTimeout(() => {
+        const aiMove = getBestMove();
+        if (aiMove !== null) {
+          makeMove(aiMove, ai);
+          const aiResult = checkWinner(boardState);
+          if (aiResult) {
+            endGame(aiResult);
+          } else {
+            document.getElementById('statusText').innerText = "Your Turn!";
+          }
+        }
+      }, 200);
+    }
+
+    function makeMove(index, player) {
+      boardState[index] = player;
+      const cellEl = document.querySelector(`[data-idx="${index}"]`);
+      cellEl.innerText = player;
+      cellEl.classList.add(player.toLowerCase(), 'taken');
+    }
+
+    function endGame(result) {
+      isGameOver = true;
+      if (result.winner === "draw") {
+        document.getElementById('statusText').innerText = "🤝 It's a Draw!";
+        scores.draw++;
+        document.getElementById('score-draw').innerText = scores.draw;
+      } else if (result.winner === human) {
+        document.getElementById('statusText').innerText = "🎉 You Won!";
+        scores.human++;
+        document.getElementById('score-human').innerText = scores.human;
+        highlightWin(result.combo);
+      } else {
+        document.getElementById('statusText').innerText = "🤖 AI Wins!";
+        scores.ai++;
+        document.getElementById('score-ai').innerText = scores.ai;
+        highlightWin(result.combo);
+      }
+    }
+
+    function highlightWin(combo) {
+      if (!combo) return;
+      for (const idx of combo) {
+        document.querySelector(`[data-idx="${idx}"]`).classList.add('win');
+      }
+    }
+
+    function resetGame() {
+      boardState = [" ", " ", " ", " ", " ", " ", " ", " ", " "];
+      isGameOver = false;
+      document.querySelectorAll('.cell').forEach(c => {
+        c.innerText = "";
+        c.className = "cell";
+      });
+      document.getElementById('statusText').innerText = "Your Turn! Make a move.";
+
+      if (human === "O") {
+        // AI plays first
+        setTimeout(() => {
+          const aiMove = getBestMove();
+          makeMove(aiMove, ai);
+        }, 200);
+      }
+    }
+
+    function setDifficulty(lvl, btn) {
+      difficulty = lvl;
+      btn.parentElement.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function setPlayer(symbol, btn) {
+      human = symbol;
+      ai = (symbol === "X") ? "O" : "X";
+      btn.parentElement.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      resetGame();
+    }
+  </script>
+</body>
+</html>

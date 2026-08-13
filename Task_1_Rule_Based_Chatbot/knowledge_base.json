@@ -1,0 +1,221 @@
+{
+  "bot_name": "NexusAI",
+  "version": "2.0.0",
+  "synonyms": {
+    "hello": ["hi", "hey", "greetings", "howdy", "sup", "whatsup", "yo", "good morning", "good afternoon", "good evening"],
+    "bye": ["goodbye", "see you", "cya", "farewell", "later", "take care", "exit", "quit"],
+    "thanks": ["thank you", "thx", "appreciate it", "grateful", "many thanks", "cheers"],
+    "help": ["assist", "support", "guide", "aid", "instructions"],
+    "ai": ["artificial intelligence", "machine learning", "deep learning", "neural network"],
+    "internship": ["codsoft", "training", "program", "tasks", "submission"]
+  },
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "^(hello|hi|hey|greetings|howdy|yo)(\\s.*)?$",
+        "good (morning|afternoon|evening|day)",
+        "what's up",
+        "nice to meet you"
+      ],
+      "responses": [
+        "Hello {user_name}! I am {bot_name}, your intelligent AI assistant. How can I help you today?",
+        "Hi there! Welcome to {bot_name}. What would you like to explore or learn today?",
+        "Greetings {user_name}! I am {bot_name}, ready to assist you with AI queries, internship questions, or general conversation."
+      ],
+      "context_set": "general",
+      "priority": 10
+    },
+    {
+      "tag": "user_introduces_name",
+      "patterns": [
+        "(?:my name is|i am|call me|myself)\\s+([A-Za-z]+)",
+        "^i'm\\s+([A-Za-z]+)$"
+      ],
+      "responses": [
+        "Pleased to meet you, {user_name}! I have remembered your name. What can I do for you?",
+        "Hello {user_name}! Great to have you here. How can I assist you on your AI journey today?"
+      ],
+      "extract_entity": "user_name",
+      "context_set": "introduced",
+      "priority": 20
+    },
+    {
+      "tag": "bot_identity",
+      "patterns": [
+        "who are you",
+        "what is your name",
+        "tell me about yourself",
+        "what are you",
+        "are you a bot",
+        "are you human"
+      ],
+      "responses": [
+        "I am {bot_name}, a rule-based conversational AI agent built with advanced pattern matching, entity extraction, and contextual memory.",
+        "I'm {bot_name} — an AI assistant designed to demonstrate natural language understanding, stateful dialogue trees, and automated reasoning."
+      ],
+      "priority": 15
+    },
+    {
+      "tag": "capabilities",
+      "patterns": [
+        "what can you do",
+        "help me",
+        "features",
+        "capabilities",
+        "how does this work",
+        "what are your skills"
+      ],
+      "responses": [
+        "Here are my core capabilities:\n1. 🧠 Answer questions about AI, Machine Learning, and NLP.\n2. 🎓 Guide you through CodSoft internship tasks and submission requirements.\n3. 📦 Track simulated orders and manage multi-turn dialogues.\n4. 😊 Perform real-time sentiment analysis and context tracking.\n5. 🔍 Provide entity recognition (names, dates, order IDs, emails)."
+      ],
+      "priority": 15
+    },
+    {
+      "tag": "ai_definition",
+      "patterns": [
+        "what is (ai|artificial intelligence)",
+        "explain artificial intelligence",
+        "define ai"
+      ],
+      "responses": [
+        "Artificial Intelligence (AI) is the branch of computer science dedicated to creating systems capable of performing tasks that typically require human intelligence, such as visual perception, decision-making, and natural language processing."
+      ],
+      "priority": 15
+    },
+    {
+      "tag": "ml_definition",
+      "patterns": [
+        "what is (machine learning|ml)",
+        "explain machine learning",
+        "difference between ai and ml"
+      ],
+      "responses": [
+        "Machine Learning (ML) is a subset of AI where algorithms learn patterns from data and improve their performance over time without being explicitly programmed for every scenario."
+      ],
+      "priority": 15
+    },
+    {
+      "tag": "nlp_definition",
+      "patterns": [
+        "what is (nlp|natural language processing)",
+        "how do chatbots work",
+        "explain nlp"
+      ],
+      "responses": [
+        "Natural Language Processing (NLP) enables computers to understand, interpret, and generate human language. Rule-based chatbots like me use tokenization, regex pattern matching, entity recognition, and context tracking to converse effectively."
+      ],
+      "priority": 15
+    },
+    {
+      "tag": "internship_info",
+      "patterns": [
+        "tell me about (the |codsoft )?internship",
+        "what is codsoft",
+        "how many tasks do i need to submit",
+        "internship requirements",
+        "how to complete internship"
+      ],
+      "responses": [
+        "For the CodSoft AI Internship, you need to complete at least 3 out of the 5 assigned tasks. You must maintain a GitHub repo (named CODSOFT_TASKSNO) and share a video explanation on LinkedIn tagged with #codsoft and #internship."
+      ],
+      "priority": 18
+    },
+    {
+      "tag": "task_list",
+      "patterns": [
+        "what are the (5 |all )?tasks",
+        "list the tasks",
+        "show me the internship tasks"
+      ],
+      "responses": [
+        "The 5 CodSoft AI Internship tasks are:\n1. 🤖 Task 1: Chatbot with Rule-Based Responses\n2. 🎮 Task 2: Tic-Tac-Toe AI (Minimax with Alpha-Beta Pruning)\n3. 🖼️ Task 3: Image Captioning (CNN + RNN/Transformer)\n4. 🎬 Task 4: Recommendation System (Content & Collaborative Filtering)\n5. 👤 Task 5: Face Detection and Recognition"
+      ],
+      "priority": 18
+    },
+    {
+      "tag": "order_tracking_start",
+      "patterns": [
+        "track (my )?order",
+        "check order status",
+        "where is my package",
+        "order lookup"
+      ],
+      "responses": [
+        "I can help you track your order! Please provide your Order ID (format: ORD-XXXXX, e.g., ORD-10492)."
+      ],
+      "context_set": "awaiting_order_id",
+      "priority": 25
+    },
+    {
+      "tag": "order_tracking_provide_id",
+      "patterns": [
+        "^(?:ord-|#)?([0-9]{4,6})$",
+        "^ord-([0-9a-zA-Z]+)$"
+      ],
+      "required_context": "awaiting_order_id",
+      "responses": [
+        "📦 Order #{extracted_order}: Status: [IN TRANSIT]. Expected delivery: within 2 business days. Courier: FastTrack Logistics."
+      ],
+      "extract_entity": "extracted_order",
+      "context_set": "order_resolved",
+      "priority": 30
+    },
+    {
+      "tag": "positive_sentiment",
+      "patterns": [
+        "you are (great|awesome|smart|helpful|amazing|cool|good)",
+        "i love this",
+        "good job",
+        "well done"
+      ],
+      "responses": [
+        "Thank you so much! 😊 I'm thrilled to be of service. Is there anything else you'd like to explore?",
+        "I appreciate the kind words! My goal is to make AI concepts clear and accessible."
+      ],
+      "priority": 12
+    },
+    {
+      "tag": "frustrated_sentiment",
+      "patterns": [
+        "i am (angry|frustrated|confused|annoyed|stuck)",
+        "this is (bad|stupid|not working|broken|useless)"
+      ],
+      "responses": [
+        "I'm sorry you're experiencing difficulty. Let's solve it together! Could you please specify which topic or task you need assistance with?",
+        "I apologize for any confusion. Let me help clarify. You can ask me about AI topics, CodSoft tasks, or order tracking."
+      ],
+      "priority": 14
+    },
+    {
+      "tag": "gratitude",
+      "patterns": [
+        "^(thank you|thanks|thx|appreciate it|many thanks)(\\s.*)?$"
+      ],
+      "responses": [
+        "You're very welcome, {user_name}! Feel free to ask anytime.",
+        "Glad I could help! Let me know if you need anything else.",
+        "Anytime! Best of luck with your AI projects!"
+      ],
+      "priority": 10
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "^(bye|goodbye|see you|cya|farewell|take care|exit|quit)(\\s.*)?$"
+      ],
+      "responses": [
+        "Goodbye {user_name}! Have a fantastic day and happy coding!",
+        "Farewell! Keep building awesome AI systems!",
+        "Take care! Come back whenever you have questions."
+      ],
+      "context_set": "closing",
+      "priority": 10
+    }
+  ],
+  "fallbacks": [
+    "I'm not quite sure I understood '{user_input}'. Could you rephrase that? (Tip: ask me about 'AI concepts', 'internship tasks', or 'track order')",
+    "Interesting question! While I don't have a direct rule for '{user_input}', you can ask about AI definitions, CodSoft tasks, or type 'help' for options.",
+    "I didn't catch that. You can try typing 'help', 'what are the tasks', or 'what is machine learning'."
+  ]
+}
